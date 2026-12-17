@@ -308,12 +308,13 @@
     const STORAGE_KEY_USERS = 'hhmedia_users_v1';
     const STORAGE_KEY_SESSION = 'hhmedia_session_v1';
 
+    const DEFAULT_SHOP_COVER = 'linear-gradient(120deg, #1d4ed8 0%, #2563eb 32%, #4f46e5 56%, #7c3aed 76%, #ea580c 100%)';
+
     const COVER_PRESETS = [
-      'linear-gradient(135deg, #0f172a 0%, #2563eb 55%, #06b6d4 100%)',
-      'linear-gradient(135deg, #1e1b4b 0%, #4f46e5 50%, #f97316 100%)',
-      'linear-gradient(135deg, #0f172a 0%, #0d9488 60%, #2563eb 100%)',
-      'linear-gradient(135deg, #312e81 0%, #2563eb 55%, #ec4899 100%)',
-      'linear-gradient(135deg, #020617 0%, #1d4ed8 55%, #f59e0b 100%)'
+      DEFAULT_SHOP_COVER,
+      'linear-gradient(120deg, #1e40af 0%, #2563eb 38%, #0284c7 62%, #f97316 100%)',
+      'linear-gradient(120deg, #1d4ed8 0%, #4338ca 45%, #9333ea 75%, #f59e0b 100%)',
+      'linear-gradient(120deg, #0f172a 0%, #2563eb 55%, #06b6d4 100%)'
     ];
 
     const AVATAR_PRESETS = [
@@ -1456,21 +1457,31 @@
       }
 
       const rank = getRankInfo(user.totalDeposited || 0);
-      const isCoverImage = user.cover && (user.cover.startsWith('data:image') || user.cover.startsWith('http'));
+      const activeCover = user.cover || DEFAULT_SHOP_COVER;
+      const isCoverImage = activeCover.startsWith('data:image') || activeCover.startsWith('http');
       const coverStyle = isCoverImage
-        ? `background-image: url('${user.cover}'); background-size: cover; background-position: center;`
-        : `background: ${user.cover || COVER_PRESETS[0]};`;
+        ? `background-image: url('${activeCover}'); background-size: cover; background-position: center;`
+        : `background: ${activeCover};`;
+      const showDefaultWatermark = !isCoverImage;
+
       return `
         <div class="max-w-4xl mx-auto space-y-5 animate-fade">
           <!-- Profile Cover Card -->
           <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
-            <div class="h-40 sm:h-48 relative" style="${coverStyle}">
+            <div class="h-44 sm:h-52 relative flex items-center justify-center select-none" style="${coverStyle}">
+              ${showDefaultWatermark ? `
+                <div class="pointer-events-none px-4 text-center -mt-4">
+                  <span class="text-xl sm:text-3xl font-black tracking-wide text-white/30 drop-shadow-xs">
+                    Thành viên shop Hải
+                  </span>
+                </div>
+              ` : ''}
               <input id="profile-cover-input" type="file" accept="image/*" class="hidden" onchange="handleProfileCoverUpload(event)">
-              <div class="absolute bottom-3 right-3 flex items-center gap-2">
-                <button onclick="document.getElementById('profile-cover-input').click()" class="px-3 py-1.5 rounded-xl bg-black/60 backdrop-blur text-white text-xs font-semibold hover:bg-black/80 transition flex items-center gap-1.5">
+              <div class="absolute bottom-3 right-3 flex items-center gap-2 z-10">
+                <button onclick="document.getElementById('profile-cover-input').click()" class="px-3 py-1.5 rounded-xl bg-black/55 backdrop-blur text-white text-xs font-semibold hover:bg-black/75 transition flex items-center gap-1.5">
                   <i class="fa-solid fa-cloud-arrow-up"></i> Đổi ảnh bìa
                 </button>
-                <button onclick="randomizeCover()" class="px-2.5 py-1.5 rounded-xl bg-black/45 backdrop-blur text-white text-xs font-semibold hover:bg-black/70 transition" title="Đổi nền màu mặc định">
+                <button onclick="randomizeCover()" class="px-2.5 py-1.5 rounded-xl bg-black/45 backdrop-blur text-white text-xs font-semibold hover:bg-black/70 transition" title="Đổi mẫu ảnh bìa shop Hải">
                   <i class="fa-solid fa-palette"></i>
                 </button>
               </div>
@@ -1541,10 +1552,11 @@
     function randomizeCover() {
       const user = getCurrentUser();
       if (!user) return;
-      user.cover = COVER_PRESETS[Math.floor(Math.random() * COVER_PRESETS.length)];
+      const currentIdx = COVER_PRESETS.indexOf(user.cover);
+      user.cover = COVER_PRESETS[(currentIdx + 1) % COVER_PRESETS.length];
       updateCurrentUser(user);
       navigate('profile');
-      showToast('Đã cập nhật ảnh bìa mới!', 'success');
+      showToast('Đã đổi mẫu ảnh bìa Thành viên shop Hải!', 'success');
     }
 
     function cycleAvatar() {
@@ -2551,7 +2563,7 @@ GET https://api.hhmedia.vn/v1/products?key=YOUR_API_KEY<br><br>
         email,
         password: pass,
         avatar: selectedRegisterAvatar || AVATAR_PRESETS[0],
-        cover: COVER_PRESETS[Math.floor(Math.random() * COVER_PRESETS.length)],
+        cover: DEFAULT_SHOP_COVER,
         balance: 0,
         totalDeposited: 0,
         orders: [],
