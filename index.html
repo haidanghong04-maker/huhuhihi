@@ -304,6 +304,7 @@
     // =========================================================
     const STORAGE_KEY_USERS = 'hhmedia_users_v1';
     const STORAGE_KEY_SESSION = 'hhmedia_session_v1';
+    const HERO_BG_IMAGE = './FB_IMG_1797511895786.jpg';
 
     const DEFAULT_SHOP_COVER = 'linear-gradient(120deg, #1d4ed8 0%, #2563eb 32%, #4f46e5 56%, #7c3aed 76%, #ea580c 100%)';
 
@@ -812,29 +813,28 @@
     function renderHomePage() {
       return `
         <div class="space-y-6 animate-fade">
-          <!-- HERO BANNER -->
-          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900 via-slate-900 to-blue-950 text-white p-6 sm:p-10 shadow-xl">
-            <div class="absolute -top-20 -right-20 w-72 h-72 bg-brand-blue/25 rounded-full blur-3xl"></div>
-            <div class="absolute -bottom-16 -left-16 w-60 h-60 bg-brand-orange/20 rounded-full blur-3xl"></div>
+          <!-- HERO BANNER WITH CUSTOM GITHUB IMAGE -->
+          <section class="relative overflow-hidden rounded-3xl bg-cover bg-center text-white p-6 sm:p-10 shadow-xl border border-slate-800/40" style="background-image: url('${HERO_BG_IMAGE}');">
+            <div class="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-slate-900/70 to-blue-950/75"></div>
             <div class="relative z-10 max-w-2xl space-y-4">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-sky-200">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-xs font-semibold text-sky-200">
                 <i class="fa-solid fa-bolt text-brand-orange"></i> Mua sắm nhanh, an tâm hơn
               </span>
-              <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight">
+              <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight drop-shadow">
                 Phan Hồng Hải Media — Shop Tài Khoản & Dịch Vụ FB, TikTok Uy Tín 24/7
               </h1>
-              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              <p class="text-slate-200 text-sm sm:text-base leading-relaxed drop-shadow-xs">
                 Hệ thống cung cấp tài nguyên MMO tự động hàng đầu: VIA Việt Cổ, VIA Ngoại kháng 902, Clone FB, Tài khoản TikTok sẵn follow và dịch vụ tương tác chuyên nghiệp.
               </p>
               <div class="flex flex-wrap gap-3 pt-1">
                 <button onclick="navigate('products')" class="px-5 py-3 rounded-xl bg-white text-navy-900 font-bold text-sm hover:bg-slate-100 transition flex items-center gap-2 shadow-lg">
                   Khám phá sản phẩm <i class="fa-solid fa-arrow-right"></i>
                 </button>
-                <button onclick="openAuthModal('register')" class="px-5 py-3 rounded-xl bg-white/10 border border-white/25 text-white font-bold text-sm hover:bg-white/20 transition flex items-center gap-2">
+                <button onclick="openAuthModal('register')" class="px-5 py-3 rounded-xl bg-white/15 backdrop-blur border border-white/25 text-white font-bold text-sm hover:bg-white/25 transition flex items-center gap-2">
                   <i class="fa-solid fa-user-plus"></i> Tạo tài khoản
                 </button>
               </div>
-              <div class="flex flex-wrap gap-4 pt-3 text-xs text-slate-300 font-medium">
+              <div class="flex flex-wrap gap-4 pt-3 text-xs text-slate-200 font-medium">
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Thanh toán bảo mật</span>
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-brand-orange"></i> Xử lý tự động</span>
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-headset text-sky-400"></i> Bảo hành minh bạch</span>
