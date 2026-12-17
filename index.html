@@ -479,6 +479,8 @@
     const BG_VIDEO_URL = './khalac248_2026-12-18-00-27-29_1797528449398.mp4';
     // Optional custom image URL for the menu/hero card background (leave empty to show the page background)
     const HERO_BG_IMAGE_URL = '';
+    // Optional static QR image URL (leave empty to auto-generate dynamic VietQR from payment details)
+    const CUSTOM_QR_IMAGE_URL = '';
 
     const DEFAULT_SHOP_COVER = 'linear-gradient(120deg, #1d4ed8 0%, #2563eb 32%, #4f46e5 56%, #7c3aed 76%, #ea580c 100%)';
 
@@ -772,6 +774,7 @@
     let selectedDepositAmount = 100000;
     let generatedPaymentInfo = null;
     let depositVerifyTimer = null;
+    let preferStaticQrImage = Boolean(CUSTOM_QR_IMAGE_URL);
 
     // =========================================================
     // 1B. LOCKED FULLSCREEN BACKGROUND VIDEO & WELCOME NOTICE
@@ -1375,8 +1378,34 @@
     }
 
     // =========================================================
-    // 6. DEPOSIT PAGE (AMOUNT SUGGESTIONS + PAYMENT CODE + 20S CHECK)
+    // 6. DEPOSIT PAGE (AMOUNT SUGGESTIONS + QR CODE + 20S CHECK)
     // =========================================================
+    function buildDynamicVietQrUrl(info) {
+      const bankCode = 'MB';
+      const acc = encodeURIComponent(info.stk);
+      const amount = encodeURIComponent(String(info.amount));
+      const addInfo = encodeURIComponent(info.content);
+      const accountName = encodeURIComponent(info.accountName);
+      return `https://img.vietqr.io/image/${bankCode}-${acc}-compact2.png?amount=${amount}&addInfo=${addInfo}&accountName=${accountName}`;
+    }
+
+    function getActiveQrSrc(info) {
+      if (preferStaticQrImage && CUSTOM_QR_IMAGE_URL) {
+        return CUSTOM_QR_IMAGE_URL;
+      }
+      return buildDynamicVietQrUrl(info);
+    }
+
+    function toggleQrMode() {
+      if (!CUSTOM_QR_IMAGE_URL) {
+        showToast('Chưa cấu hình CUSTOM_QR_IMAGE_URL, đang dùng mã QR tự động VietQR.', 'info');
+        return;
+      }
+      preferStaticQrImage = !preferStaticQrImage;
+      const box = document.getElementById('payment-code-result');
+      if (box) box.innerHTML = renderPaymentCodeBoxHtml();
+    }
+
     function renderDepositPage() {
       const user = getCurrentUser();
       const deposits = (user && user.deposits) ? user.deposits : [];
@@ -1388,7 +1417,7 @@
               <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-wallet"></i></div>
               <div>
                 <h1 class="text-lg sm:text-xl font-black text-slate-900">Nạp tiền tài khoản HH MEDIA</h1>
-                <p class="text-xs text-slate-500">Chọn hoặc nhập mệnh giá cần nạp, lấy mã thanh toán và xác nhận chuyển khoản</p>
+                <p class="text-xs text-slate-500">Chọn hoặc nhập mệnh giá cần nạp, quét mã QR hoặc sao chép thông tin chuyển khoản</p>
               </div>
             </div>
 
@@ -1412,7 +1441,7 @@
                 <div class="flex flex-col sm:flex-row gap-2.5">
                   <input id="deposit-amount-input" type="number" min="10000" step="1000" value="${selectedDepositAmount}" oninput="onDepositAmountChange(this.value)" placeholder="Nhập số tiền (tối thiểu 10.000đ)" class="flex-1 px-4 py-3 rounded-xl bg-white border border-slate-300 text-sm sm:text-base font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-blue">
                   <button type="button" onclick="createDepositPaymentCode()" class="px-5 py-3 rounded-xl bg-gradient-to-r from-brand-orange to-amber-500 hover:opacity-95 text-white text-sm font-extrabold transition shadow-md flex items-center justify-center gap-2 shrink-0">
-                    <i class="fa-solid fa-barcode"></i> Lấy mã thanh toán
+                    <i class="fa-solid fa-qrcode"></i> Lấy mã thanh toán &amp; QR
                   </button>
                 </div>
               </div>
@@ -1454,58 +1483,89 @@
       if (!generatedPaymentInfo) {
         return `
           <div class="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300 text-center text-xs text-slate-500">
-            Chọn mệnh giá và bấm <strong>Lấy mã thanh toán</strong> để hiển thị Mã thanh toán, STK, Tên, Số tiền và Nội dung chuyển khoản.
+            Chọn mệnh giá và bấm <strong>Lấy mã thanh toán &amp; QR</strong> để hiển thị Mã QR thanh toán, STK, Tên, Số tiền và Nội dung chuyển khoản.
           </div>
         `;
       }
 
       const info = generatedPaymentInfo;
+      const qrUrl = getActiveQrSrc(info);
+      const fallbackQr = buildDynamicVietQrUrl(info);
+
       return `
-        <div class="p-4 sm:p-5 rounded-2xl bg-blue-50/50 border border-blue-200 space-y-3.5 animate-fade">
+        <div class="p-4 sm:p-5 rounded-2xl bg-blue-50/50 border border-blue-200 space-y-4 animate-fade">
           <div class="flex items-center justify-between gap-2">
             <div class="text-xs font-extrabold text-brand-blue uppercase tracking-wider">Thông tin mã thanh toán của bạn</div>
             <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">Chờ chuyển khoản</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-            <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-[10px] text-slate-400 font-bold uppercase">Mã thanh toán</div>
-                <div class="font-mono font-black text-slate-900 text-sm mt-0.5">${info.code}</div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <!-- QR Payment Card -->
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-col items-center text-center space-y-2.5 shadow-2xs">
+              <div class="w-full flex items-center justify-between text-[11px] font-bold text-slate-600">
+                <span class="flex items-center gap-1.5 text-brand-blue"><i class="fa-solid fa-qrcode"></i> Mã QR thanh toán</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px]">Quét app bank</span>
               </div>
-              <button type="button" onclick="copyText('${info.code}', 'Mã thanh toán')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0"><i class="fa-regular fa-copy"></i> Copy</button>
+              <div class="w-48 h-48 sm:w-52 sm:h-52 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 flex items-center justify-center p-1.5">
+                <img id="deposit-qr-img" src="${qrUrl}" onerror="this.onerror=null; this.src='${fallbackQr}';" alt="Mã QR thanh toán ${info.code}" class="w-full h-full object-contain rounded-xl">
+              </div>
+              <div class="text-[11px] text-slate-500 leading-snug">
+                Số tiền: <strong class="text-brand-orange">${formatVND(info.amount)}</strong><br>
+                Nội dung: <strong class="font-mono text-rose-600">${info.content}</strong>
+              </div>
+              <div class="flex items-center gap-2 w-full pt-1">
+                <a href="${qrUrl}" download="QR_${info.code}.png" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-download"></i> Lưu QR
+                </a>
+                ${CUSTOM_QR_IMAGE_URL ? `
+                  <button type="button" onclick="toggleQrMode()" class="py-2 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue text-xs font-bold transition">
+                    ${preferStaticQrImage ? 'QR tự động' : 'QR ảnh'}
+                  </button>
+                ` : ''}
+              </div>
             </div>
 
-            <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-[10px] text-slate-400 font-bold uppercase">STK (MB Bank)</div>
-                <div class="font-mono font-black text-brand-blue text-sm mt-0.5">${info.stk}</div>
+            <!-- Transfer Details Fields -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-slate-400 font-bold uppercase">Mã thanh toán</div>
+                  <div class="font-mono font-black text-slate-900 text-sm mt-0.5">${info.code}</div>
+                </div>
+                <button type="button" onclick="copyText('${info.code}', 'Mã thanh toán')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0"><i class="fa-regular fa-copy"></i> Copy</button>
               </div>
-              <button type="button" onclick="copyText('${info.stk}', 'STK')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0"><i class="fa-regular fa-copy"></i> Copy</button>
-            </div>
 
-            <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-[10px] text-slate-400 font-bold uppercase">Tên chủ tài khoản</div>
-                <div class="font-extrabold text-slate-900 text-sm uppercase mt-0.5">${info.accountName}</div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-slate-400 font-bold uppercase">STK (MB Bank)</div>
+                  <div class="font-mono font-black text-brand-blue text-sm mt-0.5">${info.stk}</div>
+                </div>
+                <button type="button" onclick="copyText('${info.stk}', 'STK')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0"><i class="fa-regular fa-copy"></i> Copy</button>
               </div>
-              <button type="button" onclick="copyText('${info.accountName}', 'Tên chủ TK')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0"><i class="fa-regular fa-copy"></i> Copy</button>
-            </div>
 
-            <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-[10px] text-slate-400 font-bold uppercase">Số tiền</div>
-                <div class="font-black text-brand-orange text-base mt-0.5">${formatVND(info.amount)}</div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-slate-400 font-bold uppercase">Tên chủ tài khoản</div>
+                  <div class="font-extrabold text-slate-900 text-sm uppercase mt-0.5">${info.accountName}</div>
+                </div>
+                <button type="button" onclick="copyText('${info.accountName}', 'Tên chủ TK')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0"><i class="fa-regular fa-copy"></i> Copy</button>
               </div>
-              <button type="button" onclick="copyText('${info.amount}', 'Số tiền')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0"><i class="fa-regular fa-copy"></i> Copy</button>
-            </div>
 
-            <div class="sm:col-span-2 p-3 rounded-xl bg-rose-50 border-2 border-dashed border-rose-300 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-[10px] text-rose-500 font-bold uppercase">Nội dung chuyển khoản</div>
-                <div class="font-mono font-black text-rose-600 text-sm sm:text-base mt-0.5">${info.content}</div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-slate-400 font-bold uppercase">Số tiền</div>
+                  <div class="font-black text-brand-orange text-base mt-0.5">${formatVND(info.amount)}</div>
+                </div>
+                <button type="button" onclick="copyText('${info.amount}', 'Số tiền')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 shrink-0"><i class="fa-regular fa-copy"></i> Copy</button>
               </div>
-              <button type="button" onclick="copyText('${info.content}', 'Nội dung')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0"><i class="fa-regular fa-copy"></i> Copy</button>
+
+              <div class="sm:col-span-2 p-3 rounded-xl bg-rose-50 border-2 border-dashed border-rose-300 flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-[10px] text-rose-500 font-bold uppercase">Nội dung chuyển khoản</div>
+                  <div class="font-mono font-black text-rose-600 text-sm sm:text-base mt-0.5">${info.content}</div>
+                </div>
+                <button type="button" onclick="copyText('${info.content}', 'Nội dung')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0"><i class="fa-regular fa-copy"></i> Copy</button>
+              </div>
             </div>
           </div>
 
@@ -1542,8 +1602,8 @@
       const user = getCurrentUser();
       const userTag = user ? user.username.toUpperCase() : 'KHACH';
       const code = 'HH' + Math.floor(100000 + Math.random() * 900000);
-      const stk = '0866057398 / zalopay';
-      const accountName = 'DANG HONG HAI';
+      const stk = '0988686868';
+      const accountName = 'PHAN HONG HAI';
       const content = `${code} ${userTag}`;
 
       generatedPaymentInfo = {
@@ -1558,12 +1618,12 @@
       if (box) {
         box.innerHTML = renderPaymentCodeBoxHtml();
       }
-      showToast(`Đã tạo mã thanh toán ${code}!`, 'success');
+      showToast(`Đã tạo mã thanh toán & QR ${code}!`, 'success');
     }
 
     function confirmTransferredDeposit() {
       if (!generatedPaymentInfo) {
-        showToast('Vui lòng bấm Lấy mã thanh toán trước!', 'warning');
+        showToast('Vui lòng bấm Lấy mã thanh toán & QR trước!', 'warning');
         return;
       }
 
