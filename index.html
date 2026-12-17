@@ -26,7 +26,7 @@
     }
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    body { font-family: 'Inter', sans-serif; background-color: transparent; color: #0f172a; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes slideInLeft { from { transform: translateX(-100%); } to { transform: translateX(0); } }
@@ -34,9 +34,51 @@
     .animate-drawer { animation: slideInLeft 0.25s ease-out forwards; }
     .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
     .toast-shadow { box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25); }
+
+    /* Fullscreen locked background video */
+    #bg-video-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+      background-color: #0f172a;
+    }
+    #bg-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      user-select: none;
+    }
+    #bg-video::-webkit-media-controls {
+      display: none !important;
+    }
+    #bg-video-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    /* Make white surfaces semi-transparent so the background video shows through */
+    .bg-white { background-color: rgba(255, 255, 255, 0.78) !important; backdrop-filter: blur(8px); }
+    .bg-white\/95 { background-color: rgba(255, 255, 255, 0.82) !important; backdrop-filter: blur(10px); }
+    .bg-slate-100 { background-color: rgba(241, 245, 249, 0.68) !important; }
+    .bg-slate-50 { background-color: rgba(248, 250, 252, 0.72) !important; }
+    .bg-slate-50\/70 { background-color: rgba(248, 250, 252, 0.68) !important; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col pb-20 md:pb-0">
+<body class="text-slate-900 min-h-screen flex flex-col pb-20 md:pb-0">
+
+  <!-- FULLSCREEN BACKGROUND VIDEO -->
+  <div id="bg-video-wrap" aria-hidden="true">
+    <video id="bg-video" autoplay loop playsinline preload="auto">
+      <source src="./khalac248_2026-12-18-00-27-29_1797528449398.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div id="bg-video-scrim" aria-hidden="true"></div>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-20 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
@@ -156,7 +198,7 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="bg-navy-900 text-slate-300 mt-10 pt-10 pb-8 border-t border-slate-800">
+  <footer class="bg-navy-900/90 backdrop-blur text-slate-300 mt-10 pt-10 pb-8 border-t border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
         <div>
@@ -304,7 +346,7 @@
     // =========================================================
     const STORAGE_KEY_USERS = 'hhmedia_users_v1';
     const STORAGE_KEY_SESSION = 'hhmedia_session_v1';
-    const HERO_BG_IMAGE = './FB_IMG_1797511895786.jpg';
+    const BG_VIDEO_URL = './khalac248_2026-12-18-00-27-29_1797528449398.mp4';
 
     const DEFAULT_SHOP_COVER = 'linear-gradient(120deg, #1d4ed8 0%, #2563eb 32%, #4f46e5 56%, #7c3aed 76%, #ea580c 100%)';
 
@@ -600,6 +642,59 @@
     let depositVerifyTimer = null;
 
     // =========================================================
+    // 1B. LOCKED FULLSCREEN BACKGROUND VIDEO WITH AUDIO
+    // =========================================================
+    function initLockedBackgroundVideo() {
+      const vid = document.getElementById('bg-video');
+      if (!vid) return;
+
+      vid.controls = false;
+      vid.loop = true;
+      vid.autoplay = true;
+      vid.playsInline = true;
+      vid.muted = false;
+      vid.volume = 1.0;
+
+      const enforcePlayback = () => {
+        vid.controls = false;
+        vid.loop = true;
+        if (vid.paused) {
+          vid.play().catch(() => {});
+        }
+      };
+
+      const unlockAudioOnInteraction = () => {
+        vid.muted = false;
+        vid.volume = 1.0;
+        vid.play().catch(() => {});
+      };
+
+      // Attempt autoplay immediately (with sound if browser allows)
+      vid.play().catch(() => {
+        // Fallback if browser blocks unmuted autoplay before gesture:
+        // try muted autoplay so video still runs immediately as background,
+        // and unmute as soon as user interacts anywhere on the page.
+        vid.muted = true;
+        vid.play().catch(() => {});
+        ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(evt => {
+          document.addEventListener(evt, unlockAudioOnInteraction, { once: true, passive: true });
+        });
+      });
+
+      // Prevent user pausing or seeking via keyboard/events
+      vid.addEventListener('pause', () => {
+        setTimeout(() => {
+          if (!vid.ended && vid.paused) vid.play().catch(() => {});
+        }, 50);
+      });
+      vid.addEventListener('ended', () => {
+        vid.currentTime = 0;
+        vid.play().catch(() => {});
+      });
+      setInterval(enforcePlayback, 1500);
+    }
+
+    // =========================================================
     // 2. HELPERS (LOCALSTORAGE, FORMAT, TOAST, COPY)
     // =========================================================
     function getUsers() {
@@ -813,28 +908,27 @@
     function renderHomePage() {
       return `
         <div class="space-y-6 animate-fade">
-          <!-- HERO BANNER WITH CUSTOM GITHUB IMAGE -->
-          <section class="relative overflow-hidden rounded-3xl bg-cover bg-center text-white p-6 sm:p-10 shadow-xl border border-slate-800/40" style="background-image: url('${HERO_BG_IMAGE}');">
-            <div class="absolute inset-0 bg-gradient-to-br from-slate-950/80 via-slate-900/70 to-blue-950/75"></div>
+          <!-- HERO BANNER -->
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900/90 via-blue-950/90 to-slate-900/90 text-white p-6 sm:p-10 shadow-xl backdrop-blur-xs">
             <div class="relative z-10 max-w-2xl space-y-4">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-xs font-semibold text-sky-200">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-sky-300">
                 <i class="fa-solid fa-bolt text-brand-orange"></i> Mua sắm nhanh, an tâm hơn
               </span>
-              <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight drop-shadow">
+              <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight">
                 Phan Hồng Hải Media — Shop Tài Khoản & Dịch Vụ FB, TikTok Uy Tín 24/7
               </h1>
-              <p class="text-slate-200 text-sm sm:text-base leading-relaxed drop-shadow-xs">
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
                 Hệ thống cung cấp tài nguyên MMO tự động hàng đầu: VIA Việt Cổ, VIA Ngoại kháng 902, Clone FB, Tài khoản TikTok sẵn follow và dịch vụ tương tác chuyên nghiệp.
               </p>
               <div class="flex flex-wrap gap-3 pt-1">
                 <button onclick="navigate('products')" class="px-5 py-3 rounded-xl bg-white text-navy-900 font-bold text-sm hover:bg-slate-100 transition flex items-center gap-2 shadow-lg">
                   Khám phá sản phẩm <i class="fa-solid fa-arrow-right"></i>
                 </button>
-                <button onclick="openAuthModal('register')" class="px-5 py-3 rounded-xl bg-white/15 backdrop-blur border border-white/25 text-white font-bold text-sm hover:bg-white/25 transition flex items-center gap-2">
+                <button onclick="openAuthModal('register')" class="px-5 py-3 rounded-xl bg-white/10 border border-white/20 text-white font-bold text-sm hover:bg-white/20 transition flex items-center gap-2">
                   <i class="fa-solid fa-user-plus"></i> Tạo tài khoản
                 </button>
               </div>
-              <div class="flex flex-wrap gap-4 pt-3 text-xs text-slate-200 font-medium">
+              <div class="flex flex-wrap gap-4 pt-3 text-xs text-slate-300 font-medium">
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Thanh toán bảo mật</span>
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-brand-orange"></i> Xử lý tự động</span>
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-headset text-sky-400"></i> Bảo hành minh bạch</span>
@@ -875,15 +969,15 @@
 
           <!-- TRUST BAR -->
           <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="bg-navy-900 text-white p-4 rounded-2xl flex items-center gap-3.5">
+            <div class="bg-navy-900/90 backdrop-blur text-white p-4 rounded-2xl flex items-center gap-3.5">
               <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-shield-check fa-shield-halved"></i></div>
               <div><div class="font-bold text-sm">Bảo hành minh bạch</div><div class="text-xs text-slate-400">Cam kết 1 đổi 1 khi đơn hàng có vấn đề.</div></div>
             </div>
-            <div class="bg-navy-900 text-white p-4 rounded-2xl flex items-center gap-3.5">
+            <div class="bg-navy-900/90 backdrop-blur text-white p-4 rounded-2xl flex items-center gap-3.5">
               <div class="w-11 h-11 rounded-xl bg-orange-500/20 text-brand-orange flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-bolt"></i></div>
               <div><div class="font-bold text-sm">Xử lý nhanh chóng</div><div class="text-xs text-slate-400">Giao dịch tự động 24/7 chỉ trong 3 giây.</div></div>
             </div>
-            <div class="bg-navy-900 text-white p-4 rounded-2xl flex items-center gap-3.5">
+            <div class="bg-navy-900/90 backdrop-blur text-white p-4 rounded-2xl flex items-center gap-3.5">
               <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-headset"></i></div>
               <div><div class="font-bold text-sm">Hỗ trợ tận tâm</div><div class="text-xs text-slate-400">Đội ngũ kỹ thuật HH MEDIA luôn sẵn sàng.</div></div>
             </div>
@@ -2612,6 +2706,7 @@ GET https://api.hhmedia.vn/v1/products?key=YOUR_API_KEY<br><br>
     // 11. INITIALIZATION
     // =========================================================
     window.addEventListener('DOMContentLoaded', () => {
+      initLockedBackgroundVideo();
       renderHeaderAndDrawer();
       navigate('home');
       if (currentPage === 'tools') initMmoToolsRuntime();
