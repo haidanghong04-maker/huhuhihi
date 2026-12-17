@@ -59,15 +59,15 @@
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.22);
     }
 
     /* Make white surfaces semi-transparent so the background video shows through */
     .bg-white { background-color: rgba(255, 255, 255, 0.78) !important; backdrop-filter: blur(8px); }
-    .bg-white\/95 { background-color: rgba(255, 255, 255, 0.82) !important; backdrop-filter: blur(10px); }
-    .bg-slate-100 { background-color: rgba(241, 245, 249, 0.68) !important; }
-    .bg-slate-50 { background-color: rgba(248, 250, 252, 0.72) !important; }
-    .bg-slate-50\/70 { background-color: rgba(248, 250, 252, 0.68) !important; }
+    .bg-white\/95 { background-color: rgba(255, 255, 255, 0.85) !important; backdrop-filter: blur(10px); }
+    .bg-slate-100 { background-color: rgba(241, 245, 249, 0.72) !important; }
+    .bg-slate-50 { background-color: rgba(248, 250, 252, 0.75) !important; }
+    .bg-slate-50\/70 { background-color: rgba(248, 250, 252, 0.72) !important; }
   </style>
 </head>
 <body class="text-slate-900 min-h-screen flex flex-col pb-20 md:pb-0">
@@ -79,6 +79,136 @@
     </video>
   </div>
   <div id="bg-video-scrim" aria-hidden="true"></div>
+
+  <!-- WELCOME POLICY NOTICE MODAL (SHOWN ON PAGE OPEN) -->
+  <div id="welcome-notice-modal" class="fixed inset-0 z-[60] bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-slate-200 animate-fade">
+      <!-- Top Bar with Bell & Close (X) -->
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 text-slate-900 font-extrabold text-base">
+          <i class="fa-solid fa-bell text-slate-800"></i>
+          <span>Thông báo</span>
+        </div>
+        <button type="button" onclick="closeWelcomeNotice()" class="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 hover:text-slate-900 transition" aria-label="Đóng thông báo">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Policy Content -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <!-- Red Header Banner -->
+        <div class="rounded-2xl bg-gradient-to-b from-red-600 to-red-700 text-white text-center px-4 py-6 shadow-sm">
+          <div class="text-xl sm:text-2xl font-black tracking-tight uppercase flex items-center justify-center gap-2">
+            <i class="fa-solid fa-bullhorn text-amber-200"></i>
+            <span>THÔNG BÁO QUAN TRỌNG</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold tracking-wider uppercase text-red-100 mt-1.5">
+            CHÍNH SÁCH &amp; QUY ĐỊNH SỬ DỤNG DỊCH VỤ
+          </div>
+        </div>
+
+        <!-- Greeting Card -->
+        <div class="rounded-2xl bg-white border border-slate-200 border-l-4 border-l-blue-600 p-4 shadow-2xs space-y-2">
+          <div class="font-extrabold text-slate-900 text-base">Kính gửi Quý khách hàng!</div>
+          <p class="text-xs sm:text-sm text-slate-700">
+            Hệ thống cung cấp các tài khoản Clone tự tạo, hướng đến nhu cầu quảng cáo, marketing hợp pháp. Sản phẩm không phải tài khoản chiếm đoạt và không sử dụng trái phép thông tin cá nhân của người khác.
+          </p>
+        </div>
+
+        <!-- Principles Card -->
+        <div class="rounded-2xl bg-emerald-50/90 border border-emerald-200 p-4 space-y-2.5">
+          <div class="font-black text-emerald-950 text-sm sm:text-base uppercase flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-emerald-700"></i>
+            <span>NGUYÊN TẮC SỬ DỤNG DỊCH VỤ</span>
+          </div>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-800">
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-square-check text-emerald-600 mt-1 shrink-0"></i>
+              <span>Sử dụng sản phẩm đúng mục đích và tuân thủ pháp luật.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-square-check text-emerald-600 mt-1 shrink-0"></i>
+              <span>Chỉ thực hiện các hoạt động quảng cáo, marketing phù hợp với quy định pháp luật.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-square-check text-emerald-600 mt-1 shrink-0"></i>
+              <span>Tuân thủ điều khoản và chính sách của nền tảng liên quan.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-square-check text-emerald-600 mt-1 shrink-0"></i>
+              <span>Chịu trách nhiệm về hành vi sử dụng sản phẩm của mình.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Prohibited Behaviors Card -->
+        <div class="rounded-2xl bg-rose-50/90 border border-rose-200 p-4 space-y-2.5">
+          <div class="font-black text-rose-950 text-sm sm:text-base uppercase flex items-center gap-2">
+            <i class="fa-solid fa-circle-minus text-rose-600"></i>
+            <span>NGHIÊM CẤM CÁC HÀNH VI</span>
+          </div>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-800">
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-xmark text-rose-600 font-black mt-1 shrink-0"></i>
+              <span>Lừa đảo, gian lận, chiếm đoạt tài sản.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-xmark text-rose-600 font-black mt-1 shrink-0"></i>
+              <span>Giả mạo cá nhân, tổ chức, doanh nghiệp hoặc cơ quan nhà nước.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-xmark text-rose-600 font-black mt-1 shrink-0"></i>
+              <span>Mua bán, khai thác hoặc sử dụng trái phép dữ liệu cá nhân.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-xmark text-rose-600 font-black mt-1 shrink-0"></i>
+              <span>Phát tán thông tin sai sự thật, spam hoặc thao túng tương tác.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-xmark text-rose-600 font-black mt-1 shrink-0"></i>
+              <span>Đánh bạc, rửa tiền hoặc tiếp tay cho các hành vi phạm tội.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <i class="fa-solid fa-xmark text-rose-600 font-black mt-1 shrink-0"></i>
+              <span>Sử dụng sản phẩm vào bất kỳ mục đích trái pháp luật nào.</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Violation Handling Card -->
+        <div class="rounded-2xl bg-amber-50/95 border border-amber-200 border-l-4 border-l-amber-500 p-4 space-y-2.5">
+          <div class="font-black text-amber-950 text-sm sm:text-base uppercase flex items-center gap-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+            <span>CHÍNH SÁCH XỬ LÝ VI PHẠM</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-800">
+            Khi phát hiện dấu hiệu vi phạm, hệ thống có quyền từ chối cung cấp dịch vụ, tạm ngừng hoặc hủy giao dịch theo quy định pháp luật. Chúng tôi sẽ phối hợp với cơ quan nhà nước có thẩm quyền khi có yêu cầu hợp pháp.
+          </p>
+          <p class="text-xs sm:text-sm font-bold text-slate-900">
+            Khách hàng có trách nhiệm đọc, hiểu và tuân thủ các quy định sử dụng dịch vụ trước khi thực hiện giao dịch.
+          </p>
+        </div>
+
+        <!-- Footer Motto -->
+        <div class="pt-2 pb-1 text-center space-y-1.5">
+          <div class="font-black text-brand-blue text-sm sm:text-base uppercase tracking-wide flex items-center justify-center gap-2">
+            <i class="fa-solid fa-handshake text-amber-500"></i>
+            <span>MINH BẠCH - TRÁCH NHIỆM - TUÂN THỦ</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 font-medium">
+            Trân trọng cảm ơn Quý khách đã tin tưởng và đồng hành cùng hệ thống!
+          </p>
+        </div>
+      </div>
+
+      <!-- Bottom Close Action -->
+      <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end shrink-0">
+        <button type="button" onclick="closeWelcomeNotice()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-brand-blue text-white text-xs sm:text-sm font-extrabold transition shadow-sm">
+          Đóng thông báo
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-20 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
@@ -156,7 +286,7 @@
         <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
       </button>
       <button onclick="navigate('products'); toggleDrawer(false)" class="w-full flex items-center justify-between px-3 py-3 rounded-xl hover:bg-blue-50 hover:text-brand-blue transition">
-        <span class="flex items-center gap-3"><i class="fa-solid fa-cart-shopping w-5 text-center text-slate-500"></i> Sản phẩm & Dịch vụ</span>
+        <span class="flex items-center gap-3"><i class="fa-solid fa-cart-shopping w-5 text-center text-slate-500"></i> Sản phẩm &amp; Dịch vụ</span>
         <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
       </button>
       <button onclick="navigate('deposit'); toggleDrawer(false)" class="w-full flex items-center justify-between px-3 py-3 rounded-xl hover:bg-blue-50 hover:text-brand-blue transition">
@@ -176,7 +306,7 @@
         <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
       </button>
       <button onclick="navigate('blog'); toggleDrawer(false)" class="w-full flex items-center justify-between px-3 py-3 rounded-xl hover:bg-blue-50 hover:text-brand-blue transition">
-        <span class="flex items-center gap-3"><i class="fa-solid fa-newspaper w-5 text-center text-slate-500"></i> Kiến thức & Blog</span>
+        <span class="flex items-center gap-3"><i class="fa-solid fa-newspaper w-5 text-center text-slate-500"></i> Kiến thức &amp; Blog</span>
         <i class="fa-solid fa-chevron-right text-xs text-slate-300"></i>
       </button>
       <button onclick="navigate('api'); toggleDrawer(false)" class="w-full flex items-center justify-between px-3 py-3 rounded-xl hover:bg-blue-50 hover:text-brand-blue transition">
@@ -347,6 +477,8 @@
     const STORAGE_KEY_USERS = 'hhmedia_users_v1';
     const STORAGE_KEY_SESSION = 'hhmedia_session_v1';
     const BG_VIDEO_URL = './khalac248_2026-12-18-00-27-29_1797528449398.mp4';
+    // Optional custom image URL for the menu/hero card background (leave empty to show the page background)
+    const HERO_BG_IMAGE_URL = '';
 
     const DEFAULT_SHOP_COVER = 'linear-gradient(120deg, #1d4ed8 0%, #2563eb 32%, #4f46e5 56%, #7c3aed 76%, #ea580c 100%)';
 
@@ -642,8 +774,24 @@
     let depositVerifyTimer = null;
 
     // =========================================================
-    // 1B. LOCKED FULLSCREEN BACKGROUND VIDEO WITH AUDIO
+    // 1B. LOCKED FULLSCREEN BACKGROUND VIDEO & WELCOME NOTICE
     // =========================================================
+    function openWelcomeNotice() {
+      const modal = document.getElementById('welcome-notice-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeWelcomeNotice() {
+      const modal = document.getElementById('welcome-notice-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
     function initLockedBackgroundVideo() {
       const vid = document.getElementById('bg-video');
       if (!vid) return;
@@ -669,11 +817,7 @@
         vid.play().catch(() => {});
       };
 
-      // Attempt autoplay immediately (with sound if browser allows)
       vid.play().catch(() => {
-        // Fallback if browser blocks unmuted autoplay before gesture:
-        // try muted autoplay so video still runs immediately as background,
-        // and unmute as soon as user interacts anywhere on the page.
         vid.muted = true;
         vid.play().catch(() => {});
         ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(evt => {
@@ -681,7 +825,6 @@
         });
       });
 
-      // Prevent user pausing or seeking via keyboard/events
       vid.addEventListener('pause', () => {
         setTimeout(() => {
           if (!vid.ended && vid.paused) vid.play().catch(() => {});
@@ -906,32 +1049,36 @@
     }
 
     function renderHomePage() {
+      const heroBgStyle = HERO_BG_IMAGE_URL
+        ? `background-image: linear-gradient(135deg, rgba(15, 23, 42, 0.52), rgba(30, 58, 138, 0.48)), url('${HERO_BG_IMAGE_URL}'); background-size: cover; background-position: center;`
+        : `background: rgba(15, 23, 42, 0.42);`;
+
       return `
         <div class="space-y-6 animate-fade">
-          <!-- HERO BANNER -->
-          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-900/90 via-blue-950/90 to-slate-900/90 text-white p-6 sm:p-10 shadow-xl backdrop-blur-xs">
+          <!-- HERO MENU BANNER (Transparent so background / menu image shows through) -->
+          <section style="${heroBgStyle}" class="relative overflow-hidden rounded-3xl text-white p-6 sm:p-10 shadow-xl backdrop-blur-xs border border-white/20">
             <div class="relative z-10 max-w-2xl space-y-4">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-sky-300">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/55 border border-white/20 text-xs font-semibold text-sky-200">
                 <i class="fa-solid fa-bolt text-brand-orange"></i> Mua sắm nhanh, an tâm hơn
               </span>
-              <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight">
-                Phan Hồng Hải Media — Shop Tài Khoản & Dịch Vụ FB, TikTok Uy Tín 24/7
+              <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight drop-shadow">
+                Phan Hồng Hải Media — Shop Tài Khoản &amp; Dịch Vụ FB, TikTok Uy Tín 24/7
               </h1>
-              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+              <p class="text-slate-100 text-sm sm:text-base leading-relaxed drop-shadow-xs">
                 Hệ thống cung cấp tài nguyên MMO tự động hàng đầu: VIA Việt Cổ, VIA Ngoại kháng 902, Clone FB, Tài khoản TikTok sẵn follow và dịch vụ tương tác chuyên nghiệp.
               </p>
               <div class="flex flex-wrap gap-3 pt-1">
-                <button onclick="navigate('products')" class="px-5 py-3 rounded-xl bg-white text-navy-900 font-bold text-sm hover:bg-slate-100 transition flex items-center gap-2 shadow-lg">
+                <button onclick="navigate('products')" class="px-5 py-3 rounded-xl bg-white/95 text-navy-900 font-bold text-sm hover:bg-white transition flex items-center gap-2 shadow-lg">
                   Khám phá sản phẩm <i class="fa-solid fa-arrow-right"></i>
                 </button>
-                <button onclick="openAuthModal('register')" class="px-5 py-3 rounded-xl bg-white/10 border border-white/20 text-white font-bold text-sm hover:bg-white/20 transition flex items-center gap-2">
+                <button onclick="openAuthModal('register')" class="px-5 py-3 rounded-xl bg-slate-900/55 border border-white/30 text-white font-bold text-sm hover:bg-slate-900/75 transition flex items-center gap-2">
                   <i class="fa-solid fa-user-plus"></i> Tạo tài khoản
                 </button>
               </div>
-              <div class="flex flex-wrap gap-4 pt-3 text-xs text-slate-300 font-medium">
+              <div class="flex flex-wrap gap-4 pt-3 text-xs text-slate-100 font-medium drop-shadow-xs">
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-emerald-400"></i> Thanh toán bảo mật</span>
                 <span class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-brand-orange"></i> Xử lý tự động</span>
-                <span class="flex items-center gap-1.5"><i class="fa-solid fa-headset text-sky-400"></i> Bảo hành minh bạch</span>
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-headset text-sky-300"></i> Bảo hành minh bạch</span>
               </div>
             </div>
           </section>
@@ -959,7 +1106,7 @@
           <!-- FEATURED PRODUCTS -->
           <section class="space-y-4">
             <div class="flex items-center justify-between">
-              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Tài khoản & Dịch vụ nổi bật</h2>
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Tài khoản &amp; Dịch vụ nổi bật</h2>
               <button onclick="navigate('products')" class="text-xs sm:text-sm font-bold text-brand-blue hover:underline">Xem tất cả →</button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1203,7 +1350,6 @@
         return;
       }
 
-      // Process purchase
       user.balance -= p.price;
       const orderCode = 'HH' + Math.floor(100000 + Math.random() * 900000);
       const mockUid = '1000' + Math.floor(10000000 + Math.random() * 89999999);
@@ -1650,16 +1796,6 @@
       showToast('Đã đổi mẫu ảnh bìa Thành viên shop Hải!', 'success');
     }
 
-    function cycleAvatar() {
-      const user = getCurrentUser();
-      if (!user) return;
-      const idx = AVATAR_PRESETS.indexOf(user.avatar);
-      user.avatar = AVATAR_PRESETS[(idx + 1) % AVATAR_PRESETS.length];
-      updateCurrentUser(user);
-      navigate('profile');
-      showToast('Đã đổi ảnh đại diện!', 'success');
-    }
-
     function handleProfileCoverUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -1722,7 +1858,7 @@
 
     function renderToolsPage() {
       const tabs = [
-        { id: 'all', label: 'Tất cả công cụ', icon: 'fa-solid fa-grid-2 fa-grip' },
+        { id: 'all', label: 'Tất cả công cụ', icon: 'fa-solid fa-grip' },
         { id: '2fa', label: '2FA / OTP', icon: 'fa-solid fa-key' },
         { id: 'uid', label: 'UID & Link', icon: 'fa-solid fa-link' },
         { id: 'caption', label: 'Caption & Tag', icon: 'fa-solid fa-wand-magic-sparkles' },
@@ -1747,7 +1883,7 @@
                   <i class="fa-solid fa-screwdriver-wrench"></i> HH MEDIA MMO TOOLKIT
                 </span>
                 <h1 class="text-xl sm:text-2xl font-black tracking-tight">Bộ Công Cụ MMO Thực Chiến — Miễn Phí 24/7</h1>
-                <p class="text-xs sm:text-sm text-slate-300 mt-1">Lấy mã 2FA TOTP real-time, phân tích UID/Link FB & TikTok, sinh caption triệu view, tính chi phí buff/Ads và tạo mật khẩu bảo mật.</p>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">Lấy mã 2FA TOTP real-time, phân tích UID/Link FB &amp; TikTok, sinh caption triệu view, tính chi phí buff/Ads và tạo mật khẩu bảo mật.</p>
               </div>
               <button onclick="navigate('products')" class="px-4 py-2.5 rounded-xl bg-brand-orange hover:opacity-95 text-white text-xs font-extrabold transition shrink-0 shadow-md">
                 <i class="fa-solid fa-cart-shopping mr-1.5"></i> Mua VIA / Kênh TikTok
@@ -1823,8 +1959,8 @@
                     <i class="fa-solid fa-link"></i>
                   </div>
                   <div>
-                    <h2 class="font-extrabold text-base text-slate-900">2. Kiểm Tra & Định Dạng UID / Link FB & TikTok</h2>
-                    <p class="text-xs text-slate-500">Nhận diện loại link, bóc tách UID/username & tạo mẫu seeding/quảng cáo</p>
+                    <h2 class="font-extrabold text-base text-slate-900">2. Kiểm Tra &amp; Định Dạng UID / Link FB &amp; TikTok</h2>
+                    <p class="text-xs text-slate-500">Nhận diện loại link, bóc tách UID/username &amp; tạo mẫu seeding/quảng cáo</p>
                   </div>
                 </div>
 
@@ -1857,7 +1993,7 @@
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                   </div>
                   <div>
-                    <h2 class="font-extrabold text-base text-slate-900">3. Tạo Nội Dung & Caption / Hashtag MMO</h2>
+                    <h2 class="font-extrabold text-base text-slate-900">3. Tạo Nội Dung &amp; Caption / Hashtag MMO</h2>
                     <p class="text-xs text-slate-500">Sinh caption + hashtag theo chủ đề Liên Quân, Giải trí, Phim, Bán hàng/Seeding</p>
                   </div>
                 </div>
@@ -1890,7 +2026,7 @@
                 </div>
 
                 <button onclick="generateMmoCaptions()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-brand-orange to-amber-500 hover:opacity-95 text-white text-xs font-extrabold transition shadow-sm flex items-center justify-center gap-2">
-                  <i class="fa-solid fa-sparkles"></i> Sinh Caption & Hashtag Ngay
+                  <i class="fa-solid fa-sparkles"></i> Sinh Caption &amp; Hashtag Ngay
                 </button>
 
                 <div id="cap-results-container" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
@@ -1907,8 +2043,8 @@
                     <i class="fa-solid fa-calculator"></i>
                   </div>
                   <div>
-                    <h2 class="font-extrabold text-base text-slate-900">4. Tính Chi Phí Buff / Tương Tác & Ngân Sách Ads</h2>
-                    <p class="text-xs text-slate-500">Ước tính chi phí VNĐ, đơn giá/đơn vị & phân bổ ngân sách chiến dịch</p>
+                    <h2 class="font-extrabold text-base text-slate-900">4. Tính Chi Phí Buff / Tương Tác &amp; Ngân Sách Ads</h2>
+                    <p class="text-xs text-slate-500">Ước tính chi phí VNĐ, đơn giá/đơn vị &amp; phân bổ ngân sách chiến dịch</p>
                   </div>
                 </div>
 
@@ -1953,7 +2089,7 @@
                     <i class="fa-solid fa-shield-halved"></i>
                   </div>
                   <div>
-                    <h2 class="font-extrabold text-base text-slate-900">5. Tạo Mật Khẩu Mạnh & Cấu Hình Bảo Mật Tài Khoản</h2>
+                    <h2 class="font-extrabold text-base text-slate-900">5. Tạo Mật Khẩu Mạnh &amp; Cấu Hình Bảo Mật Tài Khoản</h2>
                     <p class="text-xs text-slate-500">Sinh mật khẩu ngẫu nhiên chuẩn bảo mật cao + checklist an toàn khi nhận VIA / Kênh TikTok</p>
                   </div>
                 </div>
@@ -1994,7 +2130,7 @@
                   </label>
                   <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer bg-white p-2.5 rounded-xl border border-slate-100">
                     <input type="checkbox" class="mt-0.5 accent-brand-blue">
-                    <span><strong>Cập nhật Email & SĐT chính chủ:</strong> Thay thế email/SĐT phụ và bật xác thực 2 bước (2FA) bằng ứng dụng Authenticator.</span>
+                    <span><strong>Cập nhật Email &amp; SĐT chính chủ:</strong> Thay thế email/SĐT phụ và bật xác thực 2 bước (2FA) bằng ứng dụng Authenticator.</span>
                   </label>
                   <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer bg-white p-2.5 rounded-xl border border-slate-100">
                     <input type="checkbox" class="mt-0.5 accent-brand-blue">
@@ -2034,7 +2170,6 @@
       }
     }
 
-    // Pure JS Base32 + HMAC-SHA1 TOTP (RFC 6238)
     function base32ToBytes(base32) {
       const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
       const cleaned = base32.toUpperCase().replace(/[^A-Z2-7]/g, '');
@@ -2247,7 +2382,7 @@
       output.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div class="bg-white p-2.5 rounded-xl border border-slate-200">
-            <div class="text-[10px] text-slate-400 font-bold uppercase">Nền tảng & Loại</div>
+            <div class="text-[10px] text-slate-400 font-bold uppercase">Nền tảng &amp; Loại</div>
             <div class="font-extrabold text-slate-900 mt-0.5">${platform} • <span class="text-brand-blue">${entityType}</span></div>
           </div>
           <div class="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
@@ -2361,7 +2496,6 @@
       const estProfit = estRevenue - totalCost;
       const roiPct = totalCost > 0 ? Math.round(((estRevenue - totalCost) / totalCost) * 100) : 0;
 
-      // Suggested 70/20/10 split
       const mainSplit = Math.round(totalCost * 0.7);
       const testSplit = Math.round(totalCost * 0.2);
       const reserveSplit = totalCost - mainSplit - testSplit;
@@ -2374,7 +2508,7 @@
             <div class="text-[10px] text-slate-500 mt-0.5">${unitLabel}</div>
           </div>
           <div class="bg-white p-3 rounded-xl border border-slate-200">
-            <div class="text-[10px] text-slate-400 font-bold uppercase">Chuyển đổi & Lợi nhuận ước tính</div>
+            <div class="text-[10px] text-slate-400 font-bold uppercase">Chuyển đổi &amp; Lợi nhuận ước tính</div>
             <div class="text-base font-black ${estProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'} mt-0.5">${estConversions.toFixed(1)} đơn • ${formatVND(estProfit)}</div>
             <div class="text-[10px] text-slate-500 mt-0.5">ROI ước tính: <strong>${roiPct}%</strong></div>
           </div>
@@ -2412,16 +2546,6 @@
       outEl.value = pass;
     }
 
-    function checkDemoUid() {
-      navigate('tools');
-      setTimeout(() => switchToolTab('uid'), 100);
-    }
-
-    function genDemo2FA() {
-      navigate('tools');
-      setTimeout(() => switchToolTab('2fa'), 100);
-    }
-
     // =========================================================
     // 9. BLOG & API PAGES
     // =========================================================
@@ -2429,7 +2553,7 @@
       return `
         <div class="max-w-5xl mx-auto space-y-5 animate-fade">
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
-            <h1 class="text-xl font-black text-slate-900">Kiến thức & Thủ thuật MMO</h1>
+            <h1 class="text-xl font-black text-slate-900">Kiến thức &amp; Thủ thuật MMO</h1>
             <p class="text-xs text-slate-500">Chia sẻ kinh nghiệm nuôi VIA, tối ưu Ads và phát triển kênh TikTok từ Phan Hồng Hải Media</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -2508,7 +2632,6 @@ GET https://api.hhmedia.vn/v1/products?key=YOUR_API_KEY<br><br>
             <p class="text-xs text-slate-500 mt-1">Tạo tài khoản nhận ngay ảnh bìa cá nhân tự động</p>
           </div>
           <form onsubmit="handleRegister(event)" class="space-y-3 text-sm">
-            <!-- Avatar Selection -->
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1.5">Ảnh đại diện (Tải từ thư viện hoặc chọn nhanh)</label>
               <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 mb-2">
@@ -2709,6 +2832,7 @@ GET https://api.hhmedia.vn/v1/products?key=YOUR_API_KEY<br><br>
       initLockedBackgroundVideo();
       renderHeaderAndDrawer();
       navigate('home');
+      openWelcomeNotice();
       if (currentPage === 'tools') initMmoToolsRuntime();
     });
   </script>
