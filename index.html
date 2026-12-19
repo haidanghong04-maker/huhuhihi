@@ -426,12 +426,12 @@
     </div>
   </div>
 
-  <!-- PRODUCT DETAIL MODAL (GALLERY + DETAILS + BUY) -->
-  <div id="product-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-6">
-    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl animate-fade">
+  <!-- PRODUCT DETAIL MODAL (GALLERY + LIGHTBOX TRIGGER + DETAILS + BUY) -->
+  <div id="product-modal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center p-2 sm:p-6">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden shadow-2xl animate-fade">
       <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="font-extrabold text-slate-900 text-base sm:text-lg truncate pr-4" id="pm-header-title">Chi tiết sản phẩm</h3>
+        <h3 class="font-extrabold text-slate-900 text-sm sm:text-lg truncate pr-4" id="pm-header-title">Chi tiết sản phẩm</h3>
         <button onclick="closeProductModal()" class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -444,6 +444,38 @@
       <div id="pm-footer" class="p-4 border-t border-slate-100 bg-white flex flex-col sm:flex-row gap-2.5 sm:justify-end">
         <!-- Rendered dynamically -->
       </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN LIGHTBOX MODAL (ZOOM + NEXT/PREV + EXIT) -->
+  <div id="lightbox-modal" onclick="handleLightboxBackdropClick(event)" class="fixed inset-0 z-[80] bg-slate-950/95 backdrop-blur-sm hidden flex-col justify-between p-3 sm:p-5 select-none">
+    <div class="flex items-center justify-between gap-3 text-white">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="lb-counter" class="px-3 py-1 rounded-full bg-white/15 text-xs font-extrabold tracking-wide shrink-0">1 / 3</span>
+        <span id="lb-title" class="text-xs sm:text-sm font-bold text-slate-200 truncate">Xem ảnh sản phẩm</span>
+      </div>
+      <button type="button" onclick="closeLightbox()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-rose-600 text-white text-xs sm:text-sm font-extrabold transition flex items-center gap-2 shrink-0">
+        <i class="fa-solid fa-xmark text-base"></i>
+        <span>Thoát</span>
+      </button>
+    </div>
+
+    <div class="relative flex-1 flex items-center justify-center my-3 min-h-0">
+      <button type="button" onclick="stepLightbox(-1)" aria-label="Ảnh trước" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-brand-blue text-white flex items-center justify-center border border-white/20 shadow-lg transition z-10 shrink-0 mr-2">
+        <i class="fa-solid fa-chevron-left text-lg"></i>
+      </button>
+
+      <div class="flex-1 h-full flex items-center justify-center overflow-hidden rounded-2xl bg-black/40 border border-white/10 p-1.5 sm:p-3">
+        <img id="lb-image" src="" alt="Ảnh phóng to" class="max-w-full max-h-[72vh] w-auto h-auto object-contain rounded-xl shadow-2xl transition-opacity duration-150">
+      </div>
+
+      <button type="button" onclick="stepLightbox(1)" aria-label="Ảnh tiếp theo" class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-black/60 hover:bg-brand-blue text-white flex items-center justify-center border border-white/20 shadow-lg transition z-10 shrink-0 ml-2">
+        <i class="fa-solid fa-chevron-right text-lg"></i>
+      </button>
+    </div>
+
+    <div id="lb-thumbs" class="flex items-center justify-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <!-- Thumbnails rendered dynamically -->
     </div>
   </div>
 
@@ -479,6 +511,7 @@
     const BG_VIDEO_URL = './khalac248_2026-12-18-00-27-29_1797528449398.mp4';
     const HERO_BG_IMAGE_URL = '';
     const CUSTOM_QR_IMAGE_URL = 'https://raw.githubusercontent.com/haidanghong04-maker/huhuhihi/main/Screenshot_20261218_013531_CapCut.jpg';
+    const GITHUB_IMG_BASE = 'https://raw.githubusercontent.com/haidanghong04-maker/huhuhihi/main/';
 
     const DEFAULT_SHOP_COVER = 'linear-gradient(120deg, #1d4ed8 0%, #2563eb 32%, #4f46e5 56%, #7c3aed 76%, #ea580c 100%)';
 
@@ -514,21 +547,20 @@
         id: 'HH-TT-LQ01',
         category: 'tiktok',
         platform: 'tiktok',
-        name: 'Kênh TikTok Liên Quân | Full Chức Năng Live + Giỏ Hàng (Đã XM) + Live Studio',
-        shortDesc: 'Full Live + Giỏ hàng đã xác minh, có Live Studio. Tệp fan game Liên Quân nét căng.',
-        price: 1350000,
+        name: 'kênh 2k fl tương tác cao , ko giỏ , full live',
+        shortDesc: '2K follow tương tác cao, không giỏ hàng, mở full tính năng Livestream. Bấm ảnh để xem to.',
+        price: 280000,
         stock: 1,
         status: 'in_stock',
-        badge: 'Full chức năng',
+        badge: 'Full live',
         images: [
-          'https://placehold.co/600x400/0f172a/ffffff?text=KENH+TIKTOK+LIEN+QUAN+PRO',
-          'https://placehold.co/600x400/2563eb/ffffff?text=LIVE+STUDIO+%2B+GIO+HANG+DA+XM',
-          'https://placehold.co/600x400/059669/ffffff?text=TEP+NGUOI+XEM+GAME+SIEU+NET',
-          'https://placehold.co/600x400/f97316/ffffff?text=BIEU+DO+TUONG+TAC+%26+XU+HUONG'
+          GITHUB_IMG_BASE + 'IMG_20261219_1627051.jpg',
+          GITHUB_IMG_BASE + 'IMG_20261219_162712.jpg',
+          GITHUB_IMG_BASE + 'IMG_20261219_1627103.jpg'
         ],
-        description: '• Chủ đề kênh: Liên Quân Mobile — tệp người xem game thủ nam trẻ tuổi, tương tác cao và dễ cắn đề xuất.\n• Tính năng nổi bật: Full chức năng Livestream + Giỏ hàng TikTok Shop (đã xác minh) + mở sẵn TikTok Live Studio trên máy tính.\n• Trạng thái tài khoản: Sạch 100%, không gậy vi phạm cộng đồng, không dính shadowban, bàn giao kèm email gốc.\n• Phù hợp: Kéo view livestream leo rank, bán phụ kiện gaming, nhận booking hoặc làm Affiliate.',
+        description: '• Tên kênh: Kênh 2k fl tương tác cao , ko giỏ , full live.\n• Tính năng nổi bật: Sẵn ~2.000 follow, tương tác tốt, mở full Livestream (không gắn giỏ hàng).\n• Trạng thái tài khoản: Sạch 100%, không gậy vi phạm cộng đồng, bàn giao kèm thông tin đăng nhập.\n• Phù hợp: Kéo view livestream, xây dựng cộng đồng hoặc phát triển kênh lâu dài.',
         warranty: 'Bảo hành 1 đổi 1 trong vòng 24h nếu sai mật khẩu, không đúng chức năng cam kết hoặc bị khóa trước thời điểm giao. Bảo hành login lần đầu & hỗ trợ đổi thông tin chính chủ 100%. Không bảo hành sau khi khách đã đổi thông tin, spam hoặc vi phạm chính sách nền tảng.',
-        guide: '1. Đăng nhập trên thiết bị sạch (điện thoại hoặc trình duyệt), lướt xem video & tương tác tự nhiên 24-48h.\n2. Tiến hành đổi mật khẩu, liên kết/đổi Email và Số điện thoại chính chủ.\n3. Bật xác thực 2 bước (2FA) để bảo vệ tài khoản tối đa.\n4. Ẩn dần video cũ (không xóa hàng loạt) và hạn chế spam khi mới bắt đầu đăng video hoặc Live Studio.'
+        guide: '1. Đăng nhập trên thiết bị sạch (điện thoại hoặc trình duyệt), lướt xem video & tương tác tự nhiên 24-48h.\n2. Tiến hành đổi mật khẩu, liên kết/đổi Email và Số điện thoại chính chủ.\n3. Bật xác thực 2 bước (2FA) để bảo vệ tài khoản tối đa.\n4. Ẩn dần video cũ (không xóa hàng loạt) và hạn chế spam khi mới bắt đầu đăng video hoặc Live.'
       },
       {
         id: 'HH-TT-GT02',
@@ -766,6 +798,10 @@
     let selectedCategory = 'all';
     let searchQuery = '';
     let activeGalleryIndex = 0;
+    let activeModalProductId = null;
+    let lightboxImages = [];
+    let lightboxIndex = 0;
+    let lightboxTitle = '';
     let selectedRegisterAvatar = AVATAR_PRESETS[0];
 
     const DEPOSIT_SUGGESTIONS = [50000, 100000, 200000, 500000, 1000000, 2000000];
@@ -913,6 +949,25 @@
         showToast('Không thể sao chép tự động, vui lòng bôi đen!', 'warning');
       }
       document.body.removeChild(temp);
+    }
+
+    function handleImageFallback(imgEl, fallbackSrc = 'https://placehold.co/600x400/0f172a/ffffff?text=HH+MEDIA') {
+      if (!imgEl) return;
+      const listAttr = imgEl.getAttribute('data-fallbacks');
+      if (listAttr) {
+        try {
+          const list = JSON.parse(decodeURIComponent(listAttr));
+          let idx = parseInt(imgEl.getAttribute('data-fb-idx') || '0', 10);
+          idx++;
+          if (idx < list.length) {
+            imgEl.setAttribute('data-fb-idx', String(idx));
+            imgEl.src = list[idx];
+            return;
+          }
+        } catch (e) {}
+      }
+      imgEl.onerror = null;
+      imgEl.src = fallbackSrc;
     }
 
     // =========================================================
@@ -1143,7 +1198,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h1 class="text-xl font-black text-slate-900">Khám phá cửa hàng HH MEDIA</h1>
-                <p class="text-xs text-slate-500">Sản phẩm được phân mục &amp; đánh số thứ tự rõ ràng, dễ chọn nhanh</p>
+                <p class="text-xs text-slate-500">Sản phẩm được phân mục &amp; đánh số thứ tự rõ ràng, bấm ảnh để xem to</p>
               </div>
               <div class="relative w-full sm:w-72">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -1201,7 +1256,6 @@
 
         return `
           <section id="cat-section-${cat.id}" class="bg-white/85 backdrop-blur rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4 scroll-mt-20">
-            <!-- Header của từng mục có số thứ tự -->
             <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="w-9 h-9 rounded-2xl bg-navy-900 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
@@ -1224,7 +1278,6 @@
               </span>
             </div>
 
-            <!-- Lưới sản phẩm bên trong mục -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
               ${items.map((p, idx) => renderSingleProductCard(p, idx + 1)).join('')}
             </div>
@@ -1246,18 +1299,32 @@
     function renderSingleProductCard(p, orderNum = null) {
       const isAvailable = p.status === 'in_stock' && p.stock > 0;
       const iconHtml = p.platform === 'tiktok'
-        ? `<div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl shrink-0"><i class="fa-brands fa-tiktok"></i></div>`
-        : `<div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-xl shrink-0"><i class="fa-brands fa-facebook-f"></i></div>`;
+        ? `<div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center text-base shrink-0"><i class="fa-brands fa-tiktok"></i></div>`
+        : `<div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center text-base shrink-0"><i class="fa-brands fa-facebook-f"></i></div>`;
 
       const numBadge = orderNum !== null
         ? `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-navy-900 text-white text-[10px] font-black">#${orderNum}</span>`
         : '';
 
+      const imgs = Array.isArray(p.images) && p.images.length ? p.images : ['https://placehold.co/600x400/0f172a/ffffff?text=HH+MEDIA'];
+      const encodedFallbacks = encodeURIComponent(JSON.stringify(imgs));
+
       return `
         <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 flex flex-col justify-between shadow-xs hover:shadow-md transition hover:border-brand-blue/50 relative overflow-hidden">
           <div>
-            <div class="flex items-start justify-between gap-2 mb-2.5">
-              <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Ảnh đại diện bấm xem to trực tiếp -->
+            <div onclick="openLightboxForProduct('${p.id}', 0)" class="relative rounded-xl overflow-hidden bg-slate-950 aspect-[16/10] mb-3 cursor-zoom-in group border border-slate-200">
+              <img src="${imgs[0]}" data-fallbacks="${encodedFallbacks}" data-fb-idx="0" onerror="handleImageFallback(this)" alt="${p.name}" class="w-full h-full object-contain group-hover:scale-[1.02] transition duration-200">
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-extrabold backdrop-blur-xs">
+                <i class="fa-regular fa-images mr-1"></i>${imgs.length} ảnh
+              </span>
+              <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/75 text-white text-[10px] font-bold backdrop-blur-xs flex items-center gap-1">
+                <i class="fa-solid fa-expand"></i> Xem to
+              </span>
+            </div>
+
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-start gap-2.5 min-w-0">
                 ${iconHtml}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
@@ -1301,30 +1368,50 @@
     }
 
     // =========================================================
-    // 5. PRODUCT DETAIL MODAL (WITH MULTI-IMAGE GALLERY)
+    // 5. PRODUCT DETAIL MODAL & FULLSCREEN LIGHTBOX
     // =========================================================
     function openProductModal(productId) {
       const p = PRODUCTS.find(item => item.id === productId);
       if (!p) return;
+      activeModalProductId = p.id;
       activeGalleryIndex = 0;
 
       document.getElementById('pm-header-title').textContent = `[${p.id}] ${p.name}`;
       const body = document.getElementById('pm-body');
       const footer = document.getElementById('pm-footer');
       const isAvailable = p.status === 'in_stock' && p.stock > 0;
+      const imgs = Array.isArray(p.images) && p.images.length ? p.images : ['https://placehold.co/600x400/0f172a/ffffff?text=HH+MEDIA'];
+      const encodedFallbacks = encodeURIComponent(JSON.stringify(imgs));
 
       body.innerHTML = `
         <div class="space-y-3">
-          <div class="rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 aspect-[16/10] relative">
-            <img id="pm-main-image" src="${p.images[0]}" onerror="this.src='https://placehold.co/600x400/0f172a/ffffff?text=HH+MEDIA'" class="w-full h-full object-cover">
+          <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 h-[320px] sm:h-[430px] relative flex items-center justify-center">
+            <img id="pm-main-image" src="${imgs[0]}" data-fallbacks="${encodedFallbacks}" data-fb-idx="0" onerror="handleImageFallback(this)" onclick="openLightboxForProduct('${p.id}', activeGalleryIndex)" class="w-full h-full object-contain cursor-zoom-in p-2">
             <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold ${isAvailable ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
               ${isAvailable ? `Còn ${p.stock} tài khoản` : 'Hết hàng'}
             </span>
+            <span id="pm-img-counter" class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-black/70 text-white">
+              1 / ${imgs.length}
+            </span>
+
+            ${imgs.length > 1 ? `
+              <button type="button" onclick="stepModalGallery(-1)" aria-label="Ảnh trước" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/65 hover:bg-brand-blue text-white flex items-center justify-center border border-white/20 shadow transition">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <button type="button" onclick="stepModalGallery(1)" aria-label="Ảnh tiếp theo" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/65 hover:bg-brand-blue text-white flex items-center justify-center border border-white/20 shadow transition">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            ` : ''}
+
+            <button type="button" onclick="openLightboxForProduct('${p.id}', activeGalleryIndex)" class="absolute bottom-3 right-3 px-3.5 py-2 rounded-xl bg-navy-900/90 hover:bg-brand-orange text-white text-xs font-extrabold shadow-lg transition flex items-center gap-1.5">
+              <i class="fa-solid fa-maximize"></i> Xem ảnh to
+            </button>
           </div>
-          <div class="flex gap-2 overflow-x-auto no-scrollbar">
-            ${p.images.map((img, i) => `
-              <button onclick="switchGalleryImage('${img}', ${i})" class="pm-thumb w-20 h-14 rounded-xl overflow-hidden border-2 shrink-0 transition ${i === 0 ? 'border-brand-blue ring-2 ring-blue-100' : 'border-slate-200 opacity-75 hover:opacity-100'}">
-                <img src="${img}" onerror="this.src='https://placehold.co/160x100/0f172a/ffffff?text=HH'" class="w-full h-full object-cover">
+
+          <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            ${imgs.map((img, i) => `
+              <button type="button" onclick="switchGalleryImage('${p.id}', ${i})" class="pm-thumb w-24 h-16 sm:w-28 sm:h-20 rounded-xl overflow-hidden border-2 shrink-0 transition bg-slate-950 ${i === 0 ? 'border-brand-blue ring-2 ring-blue-100' : 'border-slate-200 opacity-75 hover:opacity-100'}">
+                <img src="${img}" data-fallbacks="${encodedFallbacks}" data-fb-idx="0" onerror="handleImageFallback(this)" class="w-full h-full object-contain">
               </button>
             `).join('')}
           </div>
@@ -1371,11 +1458,23 @@
       modal.classList.add('flex');
     }
 
-    function switchGalleryImage(url, index) {
+    function switchGalleryImage(productId, index) {
+      const p = PRODUCTS.find(item => item.id === productId);
+      if (!p || !Array.isArray(p.images) || !p.images.length) return;
+      const len = p.images.length;
+      activeGalleryIndex = ((index % len) + len) % len;
+      const url = p.images[activeGalleryIndex];
+
       const mainImg = document.getElementById('pm-main-image');
-      if (mainImg) mainImg.src = url;
+      if (mainImg) {
+        mainImg.setAttribute('data-fb-idx', '0');
+        mainImg.src = url;
+      }
+      const counter = document.getElementById('pm-img-counter');
+      if (counter) counter.textContent = `${activeGalleryIndex + 1} / ${len}`;
+
       document.querySelectorAll('.pm-thumb').forEach((el, i) => {
-        if (i === index) {
+        if (i === activeGalleryIndex) {
           el.classList.add('border-brand-blue', 'ring-2', 'ring-blue-100');
           el.classList.remove('border-slate-200', 'opacity-75');
         } else {
@@ -1385,11 +1484,94 @@
       });
     }
 
+    function stepModalGallery(delta) {
+      if (!activeModalProductId) return;
+      switchGalleryImage(activeModalProductId, activeGalleryIndex + delta);
+    }
+
     function closeProductModal() {
       const modal = document.getElementById('product-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
+
+    function openLightboxForProduct(productId, startIndex = 0) {
+      const p = PRODUCTS.find(item => item.id === productId);
+      if (!p) return;
+      const imgs = Array.isArray(p.images) && p.images.length ? p.images : ['https://placehold.co/600x400/0f172a/ffffff?text=HH+MEDIA'];
+      openLightbox(imgs, startIndex, `[${p.id}] ${p.name}`);
+    }
+
+    function openLightbox(images, startIndex = 0, title = 'Xem ảnh') {
+      if (!Array.isArray(images) || !images.length) return;
+      lightboxImages = images;
+      lightboxTitle = title;
+      lightboxIndex = ((startIndex % images.length) + images.length) % images.length;
+
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderLightboxSlide();
+    }
+
+    function renderLightboxSlide() {
+      const imgEl = document.getElementById('lb-image');
+      const counterEl = document.getElementById('lb-counter');
+      const titleEl = document.getElementById('lb-title');
+      const thumbsEl = document.getElementById('lb-thumbs');
+      if (!imgEl || !lightboxImages.length) return;
+
+      const total = lightboxImages.length;
+      lightboxIndex = ((lightboxIndex % total) + total) % total;
+      const currentSrc = lightboxImages[lightboxIndex];
+
+      imgEl.onerror = () => {
+        imgEl.onerror = null;
+        imgEl.src = 'https://placehold.co/900x600/0f172a/ffffff?text=HH+MEDIA';
+      };
+      imgEl.src = currentSrc;
+      if (counterEl) counterEl.textContent = `${lightboxIndex + 1} / ${total}`;
+      if (titleEl) titleEl.textContent = lightboxTitle;
+
+      if (thumbsEl) {
+        thumbsEl.innerHTML = lightboxImages.map((src, i) => `
+          <button type="button" onclick="setLightboxIndex(${i})" class="w-16 h-12 sm:w-20 sm:h-14 rounded-xl overflow-hidden border-2 shrink-0 bg-black transition ${i === lightboxIndex ? 'border-brand-orange ring-2 ring-orange-400/50 scale-105' : 'border-white/25 opacity-65 hover:opacity-100'}">
+            <img src="${src}" onerror="this.src='https://placehold.co/160x100/0f172a/ffffff?text=HH'" class="w-full h-full object-contain">
+          </button>
+        `).join('');
+      }
+    }
+
+    function stepLightbox(delta) {
+      if (!lightboxImages.length) return;
+      lightboxIndex += delta;
+      renderLightboxSlide();
+    }
+
+    function setLightboxIndex(idx) {
+      lightboxIndex = idx;
+      renderLightboxSlide();
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleLightboxBackdropClick(event) {
+      if (event.target && event.target.id === 'lightbox-modal') {
+        closeLightbox();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const lb = document.getElementById('lightbox-modal');
+      if (!lb || lb.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
 
     function buyProduct(productId) {
       const user = getCurrentUser();
