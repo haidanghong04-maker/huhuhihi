@@ -477,9 +477,7 @@
     const STORAGE_KEY_USERS = 'hhmedia_users_v1';
     const STORAGE_KEY_SESSION = 'hhmedia_session_v1';
     const BG_VIDEO_URL = './khalac248_2026-12-18-00-27-29_1797528449398.mp4';
-    // Optional custom image URL for the menu/hero card background (leave empty to show the page background)
     const HERO_BG_IMAGE_URL = '';
-    // GitHub QR image URL (leave empty to auto-generate dynamic VietQR from payment details)
     const CUSTOM_QR_IMAGE_URL = 'https://raw.githubusercontent.com/haidanghong04-maker/huhuhihi/main/Screenshot_20261218_013531_CapCut.jpg';
 
     const DEFAULT_SHOP_COVER = 'linear-gradient(120deg, #1d4ed8 0%, #2563eb 32%, #4f46e5 56%, #7c3aed 76%, #ea580c 100%)';
@@ -1010,7 +1008,7 @@
         case 'deposit': app.innerHTML = renderDepositPage(); break;
         case 'orders': app.innerHTML = renderOrdersPage(); break;
         case 'profile': app.innerHTML = renderProfilePage(); break;
-        case 'tools': app.innerHTML = renderToolsPage(); break;
+        case 'tools': app.innerHTML = renderToolsPage(); initMmoToolsRuntime(); break;
         case 'blog': app.innerHTML = renderBlogPage(); break;
         case 'api': app.innerHTML = renderApiPage(); break;
         default: app.innerHTML = renderHomePage();
@@ -1038,9 +1036,9 @@
       }
       document.querySelectorAll('.cat-chip-btn').forEach(btn => {
         if (btn.getAttribute('data-cat') === catId) {
-          btn.className = 'cat-chip-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap bg-navy-900 text-white shadow-sm transition';
+          btn.className = 'cat-chip-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition bg-navy-900 text-white font-bold shadow-sm';
         } else {
-          btn.className = 'cat-chip-btn px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:border-brand-blue transition';
+          btn.className = 'cat-chip-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition bg-white text-slate-600 font-semibold border border-slate-200 hover:border-brand-blue';
         }
       });
     }
@@ -1058,7 +1056,7 @@
 
       return `
         <div class="space-y-6 animate-fade">
-          <!-- HERO MENU BANNER (Transparent so background / menu image shows through) -->
+          <!-- HERO MENU BANNER -->
           <section style="${heroBgStyle}" class="relative overflow-hidden rounded-3xl text-white p-6 sm:p-10 shadow-xl backdrop-blur-xs border border-white/20">
             <div class="relative z-10 max-w-2xl space-y-4">
               <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/55 border border-white/20 text-xs font-semibold text-sky-200">
@@ -1113,14 +1111,14 @@
               <button onclick="navigate('products')" class="text-xs sm:text-sm font-bold text-brand-blue hover:underline">Xem tất cả →</button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              ${PRODUCTS.slice(0, 6).map(p => renderSingleProductCard(p)).join('')}
+              ${PRODUCTS.slice(0, 6).map((p, idx) => renderSingleProductCard(p, idx + 1)).join('')}
             </div>
           </section>
 
           <!-- TRUST BAR -->
           <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="bg-navy-900/90 backdrop-blur text-white p-4 rounded-2xl flex items-center gap-3.5">
-              <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-shield-check fa-shield-halved"></i></div>
+              <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl shrink-0"><i class="fa-solid fa-shield-halved"></i></div>
               <div><div class="font-bold text-sm">Bảo hành minh bạch</div><div class="text-xs text-slate-400">Cam kết 1 đổi 1 khi đơn hàng có vấn đề.</div></div>
             </div>
             <div class="bg-navy-900/90 backdrop-blur text-white p-4 rounded-2xl flex items-center gap-3.5">
@@ -1137,30 +1135,41 @@
     }
 
     function renderProductsPage() {
+      const activeCats = CATEGORIES.filter(c => c.id !== 'all');
       return `
-        <div class="space-y-4 animate-fade">
+        <div class="space-y-5 animate-fade">
+          <!-- Thanh tìm kiếm & Bộ lọc thông minh -->
           <div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h1 class="text-xl font-black text-slate-900">Khám phá cửa hàng HH MEDIA</h1>
-                <p class="text-xs text-slate-500">Chọn danh mục hoặc tìm kiếm tài khoản Facebook, TikTok, dịch vụ MMO</p>
+                <p class="text-xs text-slate-500">Sản phẩm được phân mục &amp; đánh số thứ tự rõ ràng, dễ chọn nhanh</p>
               </div>
               <div class="relative w-full sm:w-72">
                 <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                 <input id="product-search-input" type="text" value="${searchQuery}" oninput="onSearchInput(this.value)" placeholder="Tìm kiếm VIA, TikTok, BM..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-blue">
               </div>
             </div>
-            <!-- Category Filter Chips -->
+
+            <!-- Thanh lọc danh mục (có đánh số) -->
             <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-              ${CATEGORIES.map(c => `
-                <button data-cat="${c.id}" onclick="filterProducts('${c.id}')" class="cat-chip-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition ${selectedCategory === c.id ? 'bg-navy-900 text-white font-bold shadow-sm' : 'bg-white text-slate-600 font-semibold border border-slate-200 hover:border-brand-blue'}">
-                  ${c.name}
-                </button>
-              `).join('')}
+              <button data-cat="all" onclick="filterProducts('all')" class="cat-chip-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition ${selectedCategory === 'all' ? 'bg-navy-900 text-white font-bold shadow-sm' : 'bg-white text-slate-600 font-semibold border border-slate-200 hover:border-brand-blue'}">
+                <i class="fa-solid fa-layer-group mr-1"></i> Tất cả (${PRODUCTS.length})
+              </button>
+              ${activeCats.map((c, idx) => {
+                const count = PRODUCTS.filter(p => p.category === c.id).length;
+                const num = String(idx + 1).padStart(2, '0');
+                return `
+                  <button data-cat="${c.id}" onclick="filterProducts('${c.id}')" class="cat-chip-btn px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition ${selectedCategory === c.id ? 'bg-navy-900 text-white font-bold shadow-sm' : 'bg-white text-slate-600 font-semibold border border-slate-200 hover:border-brand-blue'}">
+                    <span class="opacity-70 mr-1">${num}.</span>${c.name} <span class="ml-1 opacity-75">(${count})</span>
+                  </button>
+                `;
+              }).join('')}
             </div>
           </div>
 
-          <div id="products-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Khu vực danh sách sản phẩm chia theo từng mục -->
+          <div id="products-grid-container" class="space-y-6">
             ${renderProductCardsHtml()}
           </div>
         </div>
@@ -1168,56 +1177,110 @@
     }
 
     function renderProductCardsHtml() {
-      const filtered = PRODUCTS.filter(p => {
-        const matchCat = selectedCategory === 'all' || p.category === selectedCategory;
-        const matchSearch = !searchQuery || p.name.toLowerCase().includes(searchQuery) || p.id.toLowerCase().includes(searchQuery) || p.shortDesc.toLowerCase().includes(searchQuery);
-        return matchCat && matchSearch;
-      });
+      const targetCategories = selectedCategory === 'all'
+        ? CATEGORIES.filter(c => c.id !== 'all')
+        : CATEGORIES.filter(c => c.id === selectedCategory);
 
-      if (!filtered.length) {
-        return `<div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200">
+      let hasAnyResult = false;
+      let sectionIndex = 0;
+
+      const sectionsHtml = targetCategories.map(cat => {
+        const items = PRODUCTS.filter(p => {
+          const matchCat = p.category === cat.id;
+          const matchSearch = !searchQuery
+            || p.name.toLowerCase().includes(searchQuery)
+            || p.id.toLowerCase().includes(searchQuery)
+            || p.shortDesc.toLowerCase().includes(searchQuery);
+          return matchCat && matchSearch;
+        });
+
+        if (!items.length) return '';
+        hasAnyResult = true;
+        sectionIndex++;
+        const secNum = String(sectionIndex).padStart(2, '0');
+
+        return `
+          <section id="cat-section-${cat.id}" class="bg-white/85 backdrop-blur rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-sm space-y-4 scroll-mt-20">
+            <!-- Header của từng mục có số thứ tự -->
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-9 h-9 rounded-2xl bg-navy-900 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
+                  ${secNum}
+                </span>
+                <div class="w-9 h-9 rounded-xl ${cat.bg} ${cat.color} flex items-center justify-center shrink-0">
+                  <i class="${cat.icon} text-base"></i>
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-sm sm:text-base font-black text-slate-900 truncate uppercase tracking-tight">
+                    ${cat.name}
+                  </h2>
+                  <p class="text-[11px] text-slate-500 font-medium">
+                    Hiển thị ${items.length} sản phẩm trong mục này
+                  </p>
+                </div>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold shrink-0">
+                Mục ${secNum}
+              </span>
+            </div>
+
+            <!-- Lưới sản phẩm bên trong mục -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+              ${items.map((p, idx) => renderSingleProductCard(p, idx + 1)).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      if (!hasAnyResult) {
+        return `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200">
           <i class="fa-solid fa-box-open text-4xl text-slate-300 mb-3"></i>
           <div class="font-bold text-slate-700">Không tìm thấy sản phẩm phù hợp</div>
           <p class="text-xs text-slate-500 mt-1">Thử chọn danh mục khác hoặc xóa từ khóa tìm kiếm.</p>
         </div>`;
       }
 
-      return filtered.map(p => renderSingleProductCard(p)).join('');
+      return sectionsHtml;
     }
 
-    function renderSingleProductCard(p) {
+    function renderSingleProductCard(p, orderNum = null) {
       const isAvailable = p.status === 'in_stock' && p.stock > 0;
       const iconHtml = p.platform === 'tiktok'
-        ? `<div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl shrink-0"><i class="fa-brands fa-tiktok"></i></div>`
-        : `<div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl shrink-0"><i class="fa-brands fa-facebook-f"></i></div>`;
+        ? `<div class="w-11 h-11 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl shrink-0"><i class="fa-brands fa-tiktok"></i></div>`
+        : `<div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-xl shrink-0"><i class="fa-brands fa-facebook-f"></i></div>`;
+
+      const numBadge = orderNum !== null
+        ? `<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg bg-navy-900 text-white text-[10px] font-black">#${orderNum}</span>`
+        : '';
 
       return `
-        <div class="bg-white rounded-3xl border border-slate-200 p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition hover:border-brand-blue/40">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 flex flex-col justify-between shadow-xs hover:shadow-md transition hover:border-brand-blue/50 relative overflow-hidden">
           <div>
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
                 ${iconHtml}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
+                    ${numBadge}
                     <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${isAvailable ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
                       <span class="w-1.5 h-1.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
                       ${isAvailable ? 'Sẵn sàng' : 'Hết hàng'}
                     </span>
-                    <span class="text-[10px] font-bold text-slate-400">#${p.id}</span>
+                    <span class="text-[10px] font-bold text-slate-400">${p.id}</span>
                     ${p.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-brand-orange">${p.badge}</span>` : ''}
                   </div>
-                  <h3 onclick="openProductModal('${p.id}')" class="font-bold text-sm text-slate-900 mt-1 line-clamp-2 cursor-pointer hover:text-brand-blue">${p.name}</h3>
+                  <h3 onclick="openProductModal('${p.id}')" class="font-bold text-sm text-slate-900 mt-1 line-clamp-2 cursor-pointer hover:text-brand-blue leading-snug">${p.name}</h3>
                 </div>
               </div>
             </div>
-            <p class="text-xs text-slate-500 line-clamp-2 mb-3 bg-slate-50 p-2.5 rounded-xl border border-slate-100">${p.shortDesc}</p>
+            <p class="text-xs text-slate-500 line-clamp-2 mb-3 bg-slate-50/90 p-2.5 rounded-xl border border-slate-100">${p.shortDesc}</p>
           </div>
 
           <div>
-            <div class="flex items-end justify-between mb-3 px-1">
+            <div class="flex items-end justify-between mb-3 px-0.5">
               <div>
                 <div class="text-[10px] text-slate-400 font-semibold uppercase">Giá bán</div>
-                <div class="text-lg font-black text-slate-900">${formatVND(p.price)}</div>
+                <div class="text-base sm:text-lg font-black text-slate-900">${formatVND(p.price)}</div>
               </div>
               <div class="text-right">
                 <div class="text-[10px] text-slate-400 font-semibold uppercase">Tồn kho</div>
@@ -1226,7 +1289,7 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
               <button onclick="openProductModal('${p.id}')" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-eye"></i> Xem chi tiết
+                <i class="fa-solid fa-eye"></i> Chi tiết
               </button>
               <button ${!isAvailable ? 'disabled' : ''} onclick="buyProduct('${p.id}')" class="py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${isAvailable ? 'bg-gradient-to-r from-brand-orange to-amber-500 text-white hover:opacity-95 shadow-sm shadow-orange-200' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
                 <i class="fa-solid fa-bolt"></i> ${isAvailable ? 'MUA NGAY' : 'HẾT HÀNG'}
@@ -1251,7 +1314,6 @@
       const isAvailable = p.status === 'in_stock' && p.stock > 0;
 
       body.innerHTML = `
-        <!-- Multi-Image Gallery -->
         <div class="space-y-3">
           <div class="rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 aspect-[16/10] relative">
             <img id="pm-main-image" src="${p.images[0]}" onerror="this.src='https://placehold.co/600x400/0f172a/ffffff?text=HH+MEDIA'" class="w-full h-full object-cover">
@@ -1268,7 +1330,6 @@
           </div>
         </div>
 
-        <!-- Price & Quick Info -->
         <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200">
           <div>
             <div class="text-xs text-slate-500 font-semibold">Giá thanh toán</div>
@@ -1280,11 +1341,10 @@
           </div>
         </div>
 
-        <!-- Details, Warranty, Guide -->
         <div class="space-y-4 text-sm">
           <div>
             <h4 class="font-bold text-slate-900 flex items-center gap-2 mb-1.5"><i class="fa-solid fa-circle-info text-brand-blue"></i> Mô tả chi tiết</h4>
-            <p class="text-slate-600 leading-relaxed bg-white p-3.5 rounded-2xl border border-slate-100">${p.description}</p>
+            <p class="text-slate-600 leading-relaxed whitespace-pre-line bg-white p-3.5 rounded-2xl border border-slate-100">${p.description}</p>
           </div>
           <div>
             <h4 class="font-bold text-slate-900 flex items-center gap-2 mb-1.5"><i class="fa-solid fa-shield-halved text-emerald-600"></i> Chính sách bảo hành</h4>
@@ -1500,7 +1560,6 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <!-- QR Payment Card -->
             <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-col items-center text-center space-y-2.5 shadow-2xs">
               <div class="w-full flex items-center justify-between text-[11px] font-bold text-slate-600">
                 <span class="flex items-center gap-1.5 text-brand-blue"><i class="fa-solid fa-qrcode"></i> Mã QR thanh toán</span>
@@ -1525,7 +1584,6 @@
               </div>
             </div>
 
-            <!-- Transfer Details Fields -->
             <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-2">
                 <div>
@@ -1763,7 +1821,6 @@
 
       return `
         <div class="max-w-4xl mx-auto space-y-5 animate-fade">
-          <!-- Profile Cover Card -->
           <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
             <div class="h-44 sm:h-52 relative flex items-center justify-center select-none" style="${coverStyle}">
               ${showDefaultWatermark ? `
@@ -1808,7 +1865,6 @@
             </div>
           </div>
 
-          <!-- Stats Grid -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
               <div class="text-xs text-slate-500 font-semibold">Số dư hiện tại</div>
@@ -1824,7 +1880,6 @@
             </div>
           </div>
 
-          <!-- Rank Progress -->
           <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm">
             <div class="flex items-center justify-between text-xs font-bold mb-2">
               <span class="text-slate-700">Tiến trình lên hạng tiếp theo</span>
@@ -1836,7 +1891,6 @@
             <div class="text-[11px] text-slate-500 mt-2">Nạp tích lũy đạt <strong>${formatVND(rank.next)}</strong> để nhận ưu đãi chiết khấu đặc biệt từ Phan Hồng Hải Media.</div>
           </div>
 
-          <!-- Quick Logout -->
           <div class="flex justify-end">
             <button onclick="logout()" class="px-5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition">
               <i class="fa-solid fa-right-from-bracket mr-1"></i> Đăng xuất tài khoản
@@ -1934,7 +1988,6 @@
 
       return `
         <div class="max-w-6xl mx-auto space-y-5 animate-fade">
-          <!-- Tools Header -->
           <div class="bg-gradient-to-r from-navy-900 via-slate-900 to-blue-950 text-white rounded-3xl p-5 sm:p-7 shadow-lg relative overflow-hidden">
             <div class="absolute -right-12 -top-12 w-48 h-48 bg-brand-orange/20 rounded-full blur-2xl"></div>
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -1950,7 +2003,6 @@
               </button>
             </div>
 
-            <!-- Tool Filter Tabs -->
             <div class="relative z-10 flex gap-2 overflow-x-auto no-scrollbar mt-5 pt-4 border-t border-white/10">
               ${tabs.map(t => `
                 <button onclick="switchToolTab('${t.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${activeToolTab === t.id ? 'bg-brand-orange text-white shadow-sm' : 'bg-white/10 text-slate-200 hover:bg-white/20'}">
@@ -1961,10 +2013,7 @@
             </div>
           </div>
 
-          <!-- Tools Grid -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
-            <!-- 1. TOTP 2FA GENERATOR -->
             <section class="${show2fa ? '' : 'hidden'} bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
               <div class="space-y-4">
                 <div class="flex items-start justify-between gap-3">
@@ -2011,7 +2060,6 @@
               </div>
             </section>
 
-            <!-- 2. UID & LINK ANALYZER / FORMATTER -->
             <section class="${showUid ? '' : 'hidden'} bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
               <div class="space-y-4">
                 <div class="flex items-center gap-3">
@@ -2045,7 +2093,6 @@
               </div>
             </section>
 
-            <!-- 3. CAPTION & HASHTAG GENERATOR -->
             <section class="${showCaption ? '' : 'hidden'} bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
               <div class="space-y-4">
                 <div class="flex items-center gap-3">
@@ -2089,13 +2136,10 @@
                   <i class="fa-solid fa-sparkles"></i> Sinh Caption &amp; Hashtag Ngay
                 </button>
 
-                <div id="cap-results-container" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-                  <!-- Rendered dynamically -->
-                </div>
+                <div id="cap-results-container" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
               </div>
             </section>
 
-            <!-- 4. BUFF COST & ADS BUDGET / ROI CALCULATOR -->
             <section class="${showCalc ? '' : 'hidden'} bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
               <div class="space-y-4">
                 <div class="flex items-center gap-3">
@@ -2135,28 +2179,22 @@
                   </div>
                 </div>
 
-                <div id="calc-result-box" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
-                  <!-- Rendered dynamically -->
-                </div>
+                <div id="calc-result-box" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs"></div>
               </div>
             </section>
 
-            <!-- 5. STRONG PASSWORD & ACCOUNT SECURITY CHECKLIST -->
             <section class="${showSecurity ? '' : 'hidden'} lg:col-span-2 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
-                    <i class="fa-solid fa-shield-halved"></i>
-                  </div>
-                  <div>
-                    <h2 class="font-extrabold text-base text-slate-900">5. Tạo Mật Khẩu Mạnh &amp; Cấu Hình Bảo Mật Tài Khoản</h2>
-                    <p class="text-xs text-slate-500">Sinh mật khẩu ngẫu nhiên chuẩn bảo mật cao + checklist an toàn khi nhận VIA / Kênh TikTok</p>
-                  </div>
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                  <h2 class="font-extrabold text-base text-slate-900">5. Tạo Mật Khẩu Mạnh &amp; Cấu Hình Bảo Mật Tài Khoản</h2>
+                  <p class="text-xs text-slate-500">Sinh mật khẩu ngẫu nhiên chuẩn bảo mật cao + checklist an toàn khi nhận VIA / Kênh TikTok</p>
                 </div>
               </div>
 
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <!-- Password Generator -->
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
                   <div class="flex items-center justify-between text-xs font-bold text-slate-700">
                     <span>Độ dài mật khẩu: <span id="pw-len-val" class="text-brand-blue font-extrabold">16</span> ký tự</span>
@@ -2181,7 +2219,6 @@
                   </div>
                 </div>
 
-                <!-- Security Checklist -->
                 <div class="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 space-y-2.5">
                   <div class="text-xs font-extrabold text-indigo-950 uppercase tracking-wide">Checklist bảo mật khi nhận tài khoản FB / TikTok</div>
                   <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer bg-white p-2.5 rounded-xl border border-slate-100">
@@ -2199,7 +2236,6 @@
                 </div>
               </div>
             </section>
-
           </div>
         </div>
       `;
@@ -2207,8 +2243,10 @@
 
     function initMmoToolsRuntime() {
       clearToolTimers();
-      if (!document.getElementById('totp-secret-input').value.trim()) {
-        document.getElementById('totp-secret-input').value = 'HHMEDIA2026TIKTOKFB999';
+      const secretInput = document.getElementById('totp-secret-input');
+      if (!secretInput) return;
+      if (!secretInput.value.trim()) {
+        secretInput.value = 'HHMEDIA2026TIKTOKFB999';
       }
       refreshTotpNow();
       totpTickerInterval = setInterval(refreshTotpNow, 1000);
